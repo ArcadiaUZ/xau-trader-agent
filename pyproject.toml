@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xau-trader-mcp"
+version = "0.1.0"
+description = "Agentic XAUUSD trading loop for MetaTrader 5 demo accounts - MCP server + DeepSeek Harness skill"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ArcadiaUZ" }]
+keywords = ["xauusd", "gold", "mt5", "mcp", "trading", "agent"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: Microsoft :: Windows",
+]
+dependencies = [
+  "MetaTrader5>=5.0.45; sys_platform == 'win32'",
+  "pandas>=2.0",
+  "numpy>=1.26",
+  "matplotlib>=3.8",
+  "mcp>=1.9,<2",
+  "python-dotenv>=1.0",
+]
+
+[project.scripts]
+xau-trader-mcp = "trader.mcp_server:main"
+
+[tool.setuptools]
+packages = ["trader"]

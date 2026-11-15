@@ -1,0 +1,16 @@
+# Add this to ~/.dsh/profiles/<profile>/cordis.patch.yml (DeepSeek Harness)
+# Replace the path with your clone location. Restart DSH afterwards.
+- insert:
+    - id: mcp-xau-trader
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: xau-trader
+        transport: stdio
+        command: cmd.exe
+        args:
+          - '/d'
+          - '/c'
+          - cd /d D:\Project\AI\xau-trader-agent && .venv\Scripts\python.exe -m trader.mcp_server
+        env:
+          PYTHONIOENCODING: utf-8
+          XAU_TRADER_LOGINS: '474932446'
