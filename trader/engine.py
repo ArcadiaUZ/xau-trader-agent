@@ -219,10 +219,15 @@ def analysis(symbol, lookback_days=10):
     boxes = asia_boxes(m5)
     sweeps = detect_sweeps(m5, boxes[-lookback_days:] if boxes else [])
     latest = sweeps[-1] if sweeps else None
+    today = pd.Timestamp.now(tz=C.TZ).strftime("%Y-%m-%d")
+    fresh = bool(latest) and str(latest.get("time"))[:10] == today
+    if latest is not None:
+        latest = dict(latest, stale=not fresh, sweep_date=str(latest.get("time"))[:10])
     si = io.symbol_info_tick_price(symbol) if hasattr(io, "symbol_info_tick_price") else dict(bid=None, ask=None)
     bid = si.get("bid") or float(m5["close"].iloc[-1])
     ask = si.get("ask") or bid
-    idea = build_idea(m5, latest, a["balance"], symbol, bid, ask) if latest else None
+    # Savdo faqat BUGUNGI sweep asosida: eski (kechagi) sweep -> idea yo'q
+    idea = build_idea(m5, latest, a["balance"], symbol, bid, ask) if (latest and fresh) else None
     return dict(account=a, symbol_spec=io.symbol_spec(symbol), spread_usd=io.spread_usd(symbol),
                 zones=Z.stack(symbol), mtf=mtf_summary(symbol), asia_boxes_last=boxes[-4:] if boxes else [],
                 sweeps_last=len(sweeps), latest_sweep=latest, sweeps_tail=sweeps[-4:],

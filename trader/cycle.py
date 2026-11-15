@@ -84,6 +84,9 @@ def run(a, quiet=False):
     idea = analysis.get("idea")
     checks = []
     warnings = []
+    sw0 = analysis.get("latest_sweep") or {}
+    if sw0.get("stale"):
+        warnings.append("Oxirgi sweep eski (%s) - savdo signali emas" % (str(sw0.get("time"))[:16]))
     if idea:
         sw = analysis["latest_sweep"]
         warnings.append("Asia range %sp [%s] (Pine'da bu faqat label: PRIME/TOO WIDE)" % (sw["box_range_pips"], sw["box_status"]))

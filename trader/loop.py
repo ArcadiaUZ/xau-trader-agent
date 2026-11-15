@@ -32,6 +32,12 @@ def next_wake(cyc, dec):
         t = next_weekday_open(now)
         return dict(at=t.strftime("%Y-%m-%dT%H:%M"), minutes=int((t - now).total_seconds() // 60),
                     reason="bozor yopiq / flat - keyingi savdo kuni 10:50")
+    if state == "PRE_ASIA":
+        t = now.replace(hour=10, minute=50, second=0, microsecond=0)
+        if t <= now:
+            t = now + datetime.timedelta(minutes=15)
+        return dict(at=t.strftime("%Y-%m-%dT%H:%M"), minutes=int((t - now).total_seconds() // 60),
+                    reason="Asia sessiyasi - 10:50 tayyorgarlik (entry 11:00 dan boshlanadi)")
     mtf = cyc.get("mtf") or {}
     m15 = mtf.get("M15") or {}
     price = m15.get("close")
