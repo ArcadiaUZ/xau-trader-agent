@@ -146,6 +146,46 @@ def drawings_clear(tf: str = "") -> str:
     return _j(DW.clear(tf or None))
 
 @mcp.tool()
+def smc_analyze(symbol: str = "EURUSD", render: bool = True, bars: int = 240) -> str:
+    """SMC tahlil (istalgan MT5 symbol): BOS/CHoCH, OB, FVG, likvidlik, premium/discount, kirish rejasi.
+
+    symbol: EURUSD / GBPUSD / XAUUSD ...  render=True -> H4/H1/M15 PNG chartlar.
+    """
+    from . import smc as S
+    from . import smc_render as SR
+    a = S.analyze(symbol)
+    charts = []
+    if render:
+        for tf in ("H4", "H1", "M15"):
+            df = io.rates(symbol, tf, 1200)
+            p = os.path.join(C.SHOTS_DIR, "smc-%s-%s.png" % (symbol, tf))
+            SR.render(df, a, tf, p, bars=int(bars))
+            charts.append(p)
+    a["charts"] = charts
+    return _j(a)
+
+
+@mcp.tool()
+def smc_scan(symbols: str = "EURUSD,XAUUSD,GBPUSD", render: bool = False) -> str:
+    """Bir nechta symbol uchun qisqa SMC xulosa: bias, PDH/PDL, eng yaxshi scenario."""
+    from . import smc as S
+    out = []
+    for sym in [s.strip() for s in symbols.split(",") if s.strip()]:
+        try:
+            a = S.analyze(sym)
+            plan = a["plan"]
+            best = plan["scenarios"][0] if plan["scenarios"] else None
+            out.append(dict(symbol=sym, price=a["price"]["bid"], mtf=a["mtf"],
+                            htf=plan["htf_bias"], intraday=plan["intraday_bias"],
+                            pdh=a["liquidity"]["pdh"], pdl=a["liquidity"]["pdl"],
+                            best=({k: best[k] for k in ("name", "side", "entry", "sl", "tp1",
+                                                        "rr_tp1", "score")} if best else None)))
+        except Exception as e:  # noqa: BLE001
+            out.append(dict(symbol=sym, error=str(e)))
+    return _j(out)
+
+
+@mcp.tool()
 def xau_risk_state() -> str:
     """Risk holati: kunlik PnL, limitlar, ochiq pozitsiyalar, qolgan savdo soni."""
     sym = io.connect()

@@ -38,6 +38,9 @@ loop.py          tick = cycle + decision + execution + state + journal + next_wa
 | `loop.py` | tick orchestration, next-wake heuristic, `loop-last.json` |
 | `journal.py` | journal blocks and the nightly report |
 | `drawings.py` | persistent manual drawings store |
+| `smc.py` | symbol-agnostic SMC: structure (BOS/CHoCH), order blocks, FVG, liquidity, premium/discount, entry plan |
+| `smc_render.py` | dark SMC chart: candles, OB/FVG, BOS labels, PDH/PDL/PWH/PWL, entry/SL/TP |
+| `smc_cli.py` | `python -m trader.smc_cli <symbol>` — JSON, markdown report, PNG charts |
 | `mcp_server.py` | FastMCP server exposing the tools |
 
 ## Decision state machine

@@ -14,7 +14,8 @@ is written to a journal, and a 21:00 report is generated automatically.
 
 | piece | description |
 |---|---|
-| **MCP server** | 19 tools: market data, Asia boxes, sweep state machine, zone stack, MTF bias, CVD proxy, TV-style PNG charts, manual drawings, one-tick decisions, journal and reports |
+| **MCP server** | 21 tools: market data, Asia boxes, sweep state machine, zone stack, MTF bias, CVD proxy, TV-style PNG charts, manual drawings, one-tick decisions, journal and reports, **plus symbol-agnostic SMC** (BOS/CHoCH, order blocks, FVG, liquidity, entry plans) |
+| **SMC engine** | `trader/smc.py` — D1→M5 structure, OBs, FVGs, PDH/PDL/PWH/PWL, premium/discount, ranked entry scenarios for any symbol (EURUSD, GBPUSD, XAUUSD…) |
 | **Agentic loop** | one tick = analysis -> decision -> guarded execution -> state -> journal -> next wake time |
 | **Skill** | `skills/xau-trader/SKILL.md` tells the agent when to use the tools, the loop protocol, the rules and the pitfalls |
 | **Guards** | demo-only whitelist, hard-blocked logins, dry-run by default, broker-side SL/TP on every entry |
@@ -45,10 +46,18 @@ Verify without trading:
 | group | tools |
 |---|---|
 | data / analysis | `xau_status`, `xau_candles`, `xau_analyze`, `xau_mtf`, `xau_risk_state` |
+| SMC (any symbol) | `smc_analyze`, `smc_scan` |
 | charts | `xau_render` |
 | drawings | `draw_rect`, `draw_trendline`, `draw_hline`, `draw_vline`, `draw_text`, `drawings_list`, `drawings_delete`, `drawings_clear` |
 | loop | `xau_tick`, `xau_loop_state`, `xau_flat` |
 | journal | `journal_append`, `xau_daily_report` |
+
+SMC CLI (no MCP needed):
+
+```powershell
+.\.venv\Scripts\python.exe -m trader.smc_cli EURUSD --render H4,H1,M15 --bars 220 `
+    --json shots/eurusd-smc.json --report reports/eurusd-smc.md
+```
 
 ## Risk rules (hard-coded, env-tunable)
 
@@ -76,8 +85,8 @@ Verify without trading:
 
 ```text
 trader/            python package (config, mt5_io, engine, zones, render, drawings,
-                   journal, auto, loop, cycle, mcp_server)
-skills/xau-trader/ the DeepSeek Harness skill + references
+                   journal, auto, loop, cycle, mcp_server, smc, smc_render, smc_cli)
+skills/xau-trader/ the DeepSeek Harness / OpenCode skill + references
 scripts/           install.ps1, install-skill.ps1, register-mcp.ps1
 tests/             loop_test.py, dry_run_test.py, mcp_client_test.py
 docs/              SETUP.md, ARCHITECTURE.md, images

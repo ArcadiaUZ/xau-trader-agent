@@ -1,7 +1,7 @@
 ---
 name: xau-trader
-description: XAUUSD (gold) analysis and an agentic demo-trading loop on MetaTrader 5 - Asia sweep + FU/SFU/AFU multi-timeframe zones, chart renders, manual zone drawings, one-tick decisions with hard risk guards, journal and nightly report. Load when the user asks to analyse or trade XAUUSD, wants the xau-trader MCP tools, or asks to start, pause, review or report the autonomous demo loop.
-whenToUse: The user mentions XAUUSD / XAUUSDm / gold, Asia-session sweeps, multi-timeframe supply zones (FU/SFU/AFU), gold chart screenshots, or wants the demo trading loop started, paused, reviewed or reported.
+description: XAUUSD (gold) analysis and an agentic demo-trading loop on MetaTrader 5, plus symbol-agnostic SMC analysis (BOS/CHoCH, order blocks, FVG, liquidity, premium/discount, entry plans) for EURUSD/GBPUSD/indices. Load when the user asks to analyse or trade XAUUSD or EURUSD, wants SMC structure/entry levels, or wants the autonomous demo loop started, paused, reviewed or reported.
+whenToUse: The user mentions XAUUSD / XAUUSDm / gold, EURUSD, SMC / smart money / order blocks / BOS / CHoCH / FVG, Asia-session sweeps, multi-timeframe supply zones (FU/SFU/AFU), chart screenshots, or wants the demo trading loop started, paused, reviewed or reported.
 ---
 
 # XAU Trader
@@ -26,6 +26,7 @@ rules and the reporting.
 | group | tools |
 |---|---|
 | data / analysis | `xau_status`, `xau_candles`, `xau_analyze`, `xau_mtf`, `xau_risk_state` |
+| SMC (any symbol) | `smc_analyze(symbol, render, bars)`, `smc_scan(symbols)` |
 | charts | `xau_render(tf, bars, width, height)` |
 | manual drawings | `draw_rect`, `draw_trendline`, `draw_hline`, `draw_vline`, `draw_text`, `drawings_list`, `drawings_delete`, `drawings_clear` |
 | loop | `xau_tick(live)`, `xau_loop_state`, `xau_flat(live)` |
@@ -34,6 +35,12 @@ rules and the reporting.
 `xau_analyze` returns Asia boxes, the latest sweep, FU/SFU/AFU zone stack, MTF bias, CVD
 divergence and a ready idea (`entry / sl / tp / lot / risk_usd`). `xau_tick` runs a whole
 tick and returns `decision`, `execution` and `next_wake`.
+
+`smc_analyze` is the symbol-agnostic engine (`trader/smc.py`): D1/H4/H1/M15/M5 structure
+(BOS/CHoCH), fresh/mitigated order blocks, open/partial FVGs, PDH/PDL/PWH/PWL/Asia levels,
+equal highs/lows, premium/discount with OTE, and a ranked entry plan (`entry / sl / tp1 / tp2 /
+rr / lot / risk_usd`). It renders H4/H1/M15 PNGs into `shots/`. Use `smc_scan` for a quick
+multi-symbol table. `smc_*` never places orders - analysis only.
 
 ## One tick
 
